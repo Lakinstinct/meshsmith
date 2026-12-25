@@ -1,0 +1,28 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Gate function parses
+        run: node --check functions/_middleware.js
+      - name: App parses
+        run: node --check public/app.js
+      - name: Static files present
+        run: |
+          for f in public/index.html public/styles.css public/app.js; do
+            test -s "$f" || { echo "missing $f"; exit 1; }
+          done
+          echo "public/ has its three files"
